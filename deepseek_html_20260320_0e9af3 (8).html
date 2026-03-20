@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Процессинг · Панель управления</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* ==================== ВЕРХНЕЕ МЕНЮ ==================== */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #0f172a;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-item {
+            padding: 0.5rem 0;
+            color: #64748b;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.1s;
+        }
+
+        .nav-item:hover {
+            color: #0f172a;
+        }
+
+        .nav-item.active {
+            color: #4f46e5;
+            border-bottom-color: #4f46e5;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #e2e8f0;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .user-details {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .user-email {
+            color: #64748b;
+            font-size: 0.8rem;
+        }
+
+        /* НОВЫЙ БЛОК БАЛАНСА */
+        .balance-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 0.5rem 1rem;
+            min-width: 140px;
+        }
+
+        .balance-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem;
+        }
+
+        .balance-amount {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #0f172a;
+        }
+
+        .add-balance-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            transition: color 0.1s;
+        }
+
+        .add-balance-btn:hover {
+            color: #4f46e5;
+        }
+
+        .balance-bottom {
+            border-top: 1px solid #e2e8f0;
+            margin-top: 0.4rem;
+            padding-top: 0.4rem;
+            font-size: 0.8rem;
+            color: #64748b;
+            text-align: center;
+        }
+
+        .balance-bottom span {
+            font-weight: 500;
+            color: #0f172a;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+            color: #64748b;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: #f1f5f9;
+        }
+
+        /* ==================== ОСНОВНОЙ КОНТЕНТ ==================== */
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .top-bar {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-title p {
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+
+        /* ==================== СТАТИСТИКА ==================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        /* ==================== ГРАФИК ==================== */
+        .chart-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .chart-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .chart-tabs {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chart-tab {
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            background: #f1f5f9;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .chart-tab:hover {
+            background: #e2e8f0;
+        }
+
+        .chart-tab.active {
+            background: #0f172a;
+            color: white;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+        }
+
+        .empty-chart-message {
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        /* ==================== КАРТОЧКИ ==================== */
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .card-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #94a3b8;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* ==================== ФИЛЬТРЫ ==================== */
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-tab {
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            background: #f1f5f9;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .filter-tab:hover {
+            background: #e2e8f0;
+        }
+
+        .filter-tab.active {
+            background: #0f172a;
+            color: white;
+        }
+
+        /* ==================== ТАБЛИЦЫ ==================== */
+        .table {
+            width: 100%;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 2px solid #e2e8f0;
+            color: #64748b;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .table-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .table-row:last-child {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        /* ==================== МОДАЛЬНОЕ ОКНО ПОПОЛНЕНИЯ ==================== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #334155;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        .btn {
+            background: #0f172a;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: #4f46e5;
+        }
+
+        .btn-primary:hover {
+            background: #4338ca;
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #334155;
+            margin-top: 0.5rem;
+        }
+
+        .crypto-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .wallet-address {
+            font-family: monospace;
+            font-size: 1rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            word-break: break-all;
+            border: 1px solid #e2e8f0;
+        }
+
+        .commission-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .commission-item {
+            background: #f8fafc;
+            padding: 0.8rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .commission-value {
+            font-weight: 600;
+            color: #4f46e5;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-left: 4px solid #4f46e5;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            z-index: 1100;
+            display: none;
+        }
+
+        .notification.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 1000px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-menu { gap: 1rem; }
+        }
+
+        @media (max-width: 700px) {
+            .top-nav { flex-direction: column; }
+            .nav-menu { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app" id="app"></div>
+    <div class="notification" id="notification"></div>
+
+    <!-- Модальное окно для пополнения -->
+    <div class="modal" id="depositModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Пополнение баланса</h3>
+                <p style="color:#64748b; margin-top:0.5rem;">Введите сумму в USDT</p>
+            </div>
+            <div id="depositStep1">
+                <div class="form-group">
+                    <label class="form-label">Сумма пополнения</label>
+                    <input class="form-input" type="number" id="depositAmount" placeholder="100" min="1" step="0.01">
+                </div>
+                <button class="btn btn-primary" onclick="showCryptoWallet()">Пополнить</button>
+                <button class="btn btn-secondary" onclick="closeDepositModal()">Отмена</button>
+            </div>
+            <div id="depositStep2" style="display:none;">
+                <div class="crypto-box">
+                    <p style="margin-bottom:0.5rem;">Отправьте ровно <strong id="depositAmountDisplay">0</strong> USDT</p>
+                    <p style="color:#64748b; font-size:0.85rem;">Сеть: USDT (TRC20)</p>
+                    <div class="wallet-address" id="walletAddress">TDeEtHY3r1m5ANzSAtdnPgi95DsLkUkCVo</div>
+                    <button class="btn btn-primary" onclick="copyWallet()">Копировать адрес</button>
+                    <button class="btn btn-secondary" style="margin-top:1rem;" onclick="confirmDeposit()">Я отправил(а)</button>
+                    <button class="btn btn-secondary" onclick="backToStep1()">Назад</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== КОНСТАНТЫ ====================
+        const CRYPTO_WALLET = 'TDeEtHY3r1m5ANzSAtdnPgi95DsLkUkCVo';
+        const USD_TO_RUB = 98.5;
+
+        // ==================== ДАННЫЕ ПОЛЬЗОВАТЕЛЯ ====================
+        let users = JSON.parse(localStorage.getItem('final_users')) || [
+            { 
+                id: 'd_1', 
+                name: 'Дроп №1', 
+                login: 'drop1', 
+                password: 'drop1',
+                balance: 0,
+                total_processed: 0,
+                commission: 5,
+                rating: 5,
+                completed_orders: 0
+            }
+        ];
+
+        let currentUser = JSON.parse(localStorage.getItem('final_current_user')) || users[0];
+        let transactions = JSON.parse(localStorage.getItem('final_transactions')) || [];
+        let pendingDepositAmount = 0;
+
+        let currentDealsFilter = 'all';
+        let currentRequisitesFilter = 'all';
+        let currentDisputesFilter = 'all';
+        let currentMessagesFilter = 'all';
+        let currentPushesFilter = 'all';
+        let currentChartPeriod = 'day';
+
+        // ==================== СОХРАНЕНИЕ ====================
+        function saveAll() {
+            localStorage.setItem('final_users', JSON.stringify(users));
+            localStorage.setItem('final_current_user', JSON.stringify(currentUser));
+            localStorage.setItem('final_transactions', JSON.stringify(transactions));
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.borderLeftColor = type === 'success' ? '#4f46e5' : '#dc2626';
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // ==================== АВТОРИЗАЦИЯ ====================
+        function login() {
+            const login = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const user = users.find(u => u.login === login && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                saveAll();
+                renderApp();
+                showNotification('Вход выполнен');
+            } else {
+                showNotification('Неверные данные', 'error');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            saveAll();
+            renderApp();
+        }
+
+        // ==================== МОДАЛЬНОЕ ОКНО ПОПОЛНЕНИЯ ====================
+        function openDepositModal() {
+            pendingDepositAmount = 0;
+            document.getElementById('depositAmount').value = '';
+            document.getElementById('depositStep1').style.display = 'block';
+            document.getElementById('depositStep2').style.display = 'none';
+            document.getElementById('depositModal').classList.add('active');
+        }
+
+        function closeDepositModal() {
+            document.getElementById('depositModal').classList.remove('active');
+        }
+
+        function showCryptoWallet() {
+            const amount = parseFloat(document.getElementById('depositAmount').value);
+            if (!amount || amount <= 0) {
+                showNotification('Введите сумму', 'error');
+                return;
+            }
+            pendingDepositAmount = amount;
+            document.getElementById('depositAmountDisplay').textContent = amount;
+            document.getElementById('depositStep1').style.display = 'none';
+            document.getElementById('depositStep2').style.display = 'block';
+        }
+
+        function backToStep1() {
+            document.getElementById('depositStep1').style.display = 'block';
+            document.getElementById('depositStep2').style.display = 'none';
+        }
+
+        function copyWallet() {
+            navigator.clipboard.writeText(CRYPTO_WALLET);
+            showNotification('Адрес скопирован');
+        }
+
+        function confirmDeposit() {
+            if (pendingDepositAmount <= 0) return;
+            
+            currentUser.balance += pendingDepositAmount;
+            
+            const transaction = {
+                id: 'DEP-' + Math.floor(Math.random() * 10000),
+                amount: pendingDepositAmount,
+                status: 'completed',
+                date: new Date().toISOString().split('T')[0],
+                type: 'deposit'
+            };
+            transactions.unshift(transaction);
+            
+            saveAll();
+            showNotification(`Баланс пополнен на $${pendingDepositAmount}`);
+            closeDepositModal();
+            renderApp(); // полное обновление
+        }
+
+        // ==================== ФИЛЬТРАЦИЯ ====================
+        function setDealsFilter(filter) {
+            currentDealsFilter = filter;
+            renderDeals();
+        }
+
+        function setRequisitesFilter(filter) {
+            currentRequisitesFilter = filter;
+            renderRequisites();
+        }
+
+        function setDisputesFilter(filter) {
+            currentDisputesFilter = filter;
+            renderDisputes();
+        }
+
+        function setMessagesFilter(filter) {
+            currentMessagesFilter = filter;
+            renderMessages();
+        }
+
+        function setPushesFilter(filter) {
+            currentPushesFilter = filter;
+            renderMessages();
+        }
+
+        function setChartPeriod(period) {
+            currentChartPeriod = period;
+            renderDashboard();
+        }
+
+        // ==================== РЕНДЕРИНГ СТРАНИЦ ====================
+        let currentPage = 'dashboard';
+
+        function renderApp() {
+            if (!currentUser) {
+                renderAuth();
+                return;
+            }
+
+            const rubBalance = (currentUser.balance * USD_TO_RUB).toFixed(2);
+
+            document.getElementById('app').innerHTML = `
+                <div class="top-nav">
+                    <div class="logo">process.inc</div>
+                    
+                    <div class="nav-menu">
+                        <div class="nav-item" data-page="dashboard">Дашборд</div>
+                        <div class="nav-item" data-page="deals">Сделки</div>
+                        <div class="nav-item" data-page="requisites">Реквизиты</div>
+                        <div class="nav-item" data-page="disputes">Споры</div>
+                        <div class="nav-item" data-page="messages">Сообщения</div>
+                        <div class="nav-item" data-page="devices">Устройства</div>
+                        <div class="nav-item" data-page="payments">Выплаты</div>
+                    </div>
+
+                    <div class="user-info">
+                        <div class="balance-card">
+                            <div class="balance-top">
+                                <span class="balance-amount">$${currentUser.balance.toFixed(2)}</span>
+                                <button class="add-balance-btn" onclick="openDepositModal()">+</button>
+                            </div>
+                            <div class="balance-bottom">
+                                ≈ <span>${rubBalance}</span> ₽
+                            </div>
+                        </div>
+                        <div class="user-details">
+                            <div class="user-name">${currentUser.name}</div>
+                            <div class="user-email">${currentUser.login}</div>
+                        </div>
+                        <div class="user-avatar">${currentUser.name[0]}</div>
+                        <button class="logout-btn" onclick="logout()">Выйти</button>
+                    </div>
+                </div>
+
+                <div class="main" id="mainContent"></div>
+            `;
+
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    currentPage = item.dataset.page;
+                    renderCurrentPage();
+                    updateActiveNav();
+                });
+            });
+
+            renderCurrentPage();
+            updateActiveNav();
+        }
+
+        function updateActiveNav() {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                if (item.dataset.page === currentPage) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        function renderCurrentPage() {
+            const main = document.getElementById('mainContent');
+            if (!main) return;
+
+            switch(currentPage) {
+                case 'dashboard':
+                    renderDashboard();
+                    break;
+                case 'deals':
+                    renderDeals();
+                    break;
+                case 'requisites':
+                    renderRequisites();
+                    break;
+                case 'disputes':
+                    renderDisputes();
+                    break;
+                case 'messages':
+                    renderMessages();
+                    break;
+                case 'devices':
+                    renderDevices(main);
+                    break;
+                case 'payments':
+                    renderPayments(main);
+                    break;
+                default:
+                    renderDashboard();
+            }
+        }
+
+        function renderDashboard() {
+            const main = document.getElementById('mainContent');
+            const totalDeposits = transactions.filter(t => t.type === 'deposit').reduce((s, t) => s + t.amount, 0);
+
+            main.innerHTML = `
+                <div class="top-bar">
+                    <div class="page-title">
+                        <h1>Дашборд</h1>
+                        <p>Привет, ${currentUser.name}</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">баланс</div>
+                        <div class="stat-number">$${currentUser.balance.toFixed(2)}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">активные сделки</div>
+                        <div class="stat-number">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">успешные</div>
+                        <div class="stat-number">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">ошибки</div>
+                        <div class="stat-number">0</div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Объем операций</h3>
+                        <div class="chart-tabs">
+                            <span class="chart-tab ${currentChartPeriod === 'hour' ? 'active' : ''}" onclick="setChartPeriod('hour')">Час</span>
+                            <span class="chart-tab ${currentChartPeriod === 'day' ? 'active' : ''}" onclick="setChartPeriod('day')">День</span>
+                            <span class="chart-tab ${currentChartPeriod === 'month' ? 'active' : ''}" onclick="setChartPeriod('month')">Месяц</span>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <div class="empty-chart-message">Нет данных за выбранный период</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Последние операции</h3>
+                    </div>
+                    ${transactions.length === 0 ? `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <p>Нет операций</p>
+                            <p style="font-size:0.85rem;">Нажмите + чтобы пополнить баланс</p>
+                        </div>
+                    ` : `
+                        <div class="table">
+                            ${transactions.slice(0, 5).map(t => `
+                                <div class="table-row">
+                                    <div>
+                                        <div class="table-title">${t.id}</div>
+                                        <div class="table-sub">${t.date}</div>
+                                    </div>
+                                    <span class="status-badge status-success">${t.type === 'deposit' ? 'Пополнение' : t.type}</span>
+                                    <div class="table-amount">+$${t.amount}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Комиссии</h3>
+                    </div>
+                    <div class="commission-grid">
+                        <div class="commission-item">Мошенничество <span class="commission-value">15%</span></div>
+                        <div class="commission-item">Наркотики <span class="commission-value">12%</span></div>
+                        <div class="commission-item">Казино <span class="commission-value">10%</span></div>
+                        <div class="commission-item">Крипта <span class="commission-value">8%</span></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDeals() {
+            const main = document.getElementById('mainContent');
+            const categoryNames = {
+                all: 'Все',
+                active: 'Активные',
+                success: 'Успешные',
+                expired: 'Истекшие',
+                duplicate: 'Дубликаты',
+                error: 'Ошибки'
+            };
+
+            main.innerHTML = `
+                <div class="top-bar">
+                    <div class="page-title">
+                        <h1>Сделки</h1>
+                        <p>Управление транзакциями</p>
+                    </div>
+                </div>
+
+                <div class="filter-tabs">
+                    <span class="filter-tab ${currentDealsFilter === 'all' ? 'active' : ''}" data-filter="all" onclick="setDealsFilter('all')">Все</span>
+                    <span class="filter-tab ${currentDealsFilter === 'active' ? 'active' : ''}" data-filter="active" onclick="setDealsFilter('active')">Активные</span>
+                    <span class="filter-tab ${currentDealsFilter === 'success' ? 'active' : ''}" data-filter="success" onclick="setDealsFilter('success')">Успешные</span>
+                    <span class="filter-tab ${currentDealsFilter === 'expired' ? 'active' : ''}" data-filter="expired" onclick="setDealsFilter('expired')">Истекшие</span>
+                    <span class="filter-tab ${currentDealsFilter === 'duplicate' ? 'active' : ''}" data-filter="duplicate" onclick="setDealsFilter('duplicate')">Дубликаты</span>
+                    <span class="filter-tab ${currentDealsFilter === 'error' ? 'active' : ''}" data-filter="error" onclick="setDealsFilter('error')">Ошибки</span>
+                </div>
+
+                <div class="card">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📁</div>
+                        <p>Нет сделок в категории "${categoryNames[currentDealsFilter]}"</p>
+                        <p style="font-size:0.85rem;">Здесь будут появляться сделки</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRequisites() {
+            const main = document.getElementById('mainContent');
+            const categoryNames = {
+                all: 'Все',
+                active: 'Активные',
+                inactive: 'Не активные',
+                blocked: 'Заблокированные'
+            };
+
+            main.innerHTML = `
+                <div class="top-bar">
+                    <div class="page-title">
+                        <h1>Реквизиты</h1>
+                        <p>Управление платежными данными</p>
+                    </div>
+                </div>
+
+                <div class="filter-tabs">
+                    <span class="filter-tab ${currentRequisitesFilter === 'all' ? 'active' : ''}" data-filter="all" onclick="setRequisitesFilter('all')">Все</span>
+                    <span class="filter-tab ${currentRequisitesFilter === 'active' ? 'active' : ''}" data-filter="active" onclick="setRequisitesFilter('active')">Активные</span>
+                    <span class="filter-tab ${currentRequisitesFilter === 'inactive' ? 'active' : ''}" data-filter="inactive" onclick="setRequisitesFilter('inactive')">Не активные</span>
+                    <span class="filter-tab ${currentRequisitesFilter === 'blocked' ? 'active' : ''}" data-filter="blocked" onclick="setRequisitesFilter('blocked')">Заблокированные</span>
+                </div>
+
+                <div class="card">
+                    <div class="table">
+                        <div class="table-header">
+                            <span style="width:20%">ID</span>
+                            <span style="width:20%">Спор</span>
+                            <span style="width:25%">ID Сделки</span>
+                            <span style="width:20%">Сумма</span>
+                            <span style="width:15%">Сумма к списанию</span>
+                        </div>
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📋</div>
+                            <p>Нет данных в категории "${categoryNames[currentRequisitesFilter]}"</p>
+                            <p style="font-size:0.85rem;">Здесь будут появляться реквизиты</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDisputes() {
+            const main = document.getElementById('mainContent');
+            const categoryNames = {
+                all: 'Все',
+                active: 'Активные',
+                accepted: 'Принятые',
+                rejected: 'Отклоненные',
+                extract: 'Выписка'
+            };
+
+            main.innerHTML = `
+                <div class="top-bar">
+                    <div class="page-title">
+                        <h1>Споры</h1>
+                        <p>Разрешение конфликтов</p>
+                    </div>
+                </div>
+
+                <div class="filter-tabs">
+                    <span class="filter-tab ${currentDisputesFilter === 'all' ? 'active' : ''}" data-filter="all" onclick="setDisputesFilter('all')">Все</span>
+                    <span class="filter-tab ${currentDisputesFilter === 'active' ? 'active' : ''}" data-filter="active" onclick="setDisputesFilter('active')">Активные</span>
+                    <span class="filter-tab ${currentDisputesFilter === 'accepted' ? 'active' : ''}" data-filter="accepted" onclick="setDisputesFilter('accepted')">Принятые</span>
+                    <span class="filter-tab ${currentDisputesFilter === 'rejected' ? 'active' : ''}" data-filter="rejected" onclick="setDisputesFilter('rejected')">Отклоненные</span>
+                    <span class="filter-tab ${currentDisputesFilter === 'extract' ? 'active' : ''}" data-filter="extract" onclick="setDisputesFilter('extract')">Выписка</span>
+                </div>
+
+                <div class="card">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⚖️</div>
+                        <p>Нет споров в категории "${categoryNames[currentDisputesFilter]}"</p>
+                        <p style="font-size:0.85rem;">Здесь будут появляться споры</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMessages() {
+            const main = document.getElementById('mainContent');
+            const messagesCategoryNames = {
+                all: 'Все',
+                certain: 'Определенно',
+                no_match: 'Нет совпадений',
+                unrecognized: 'Не распознанно'
+            };
+            const pushesCategoryNames = {
+                all: 'Все',
+                certain: 'Определенно',
+                no_match: 'Нет совпадений',
+                unrecognized: 'Не распознанно'
+            };
+
+            main.innerHTML = `
+                <div class="top-bar">
+                    <div class="page-title">
+                        <h1>Сообщения и Пуши</h1>
+                        <p>Управление уведомлениями</p>
+                    </div>
+                </div>
+
+                <!-- Сообщения -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Сообщения</h3>
+                    </div>
+                    <div class="filter-tabs">
+                        <span class="filter-tab ${currentMessagesFilter === 'all' ? 'active' : ''}" data-filter="all" onclick="setMessagesFilter('all')">Все</span>
+                        <span class="filter-tab ${currentMessagesFilter === 'certain' ? 'active' : ''}" data-filter="certain" onclick="setMessagesFilter('certain')">Определенно</span>
+                        <span class="filter-tab ${currentMessagesFilter === 'no_match' ? 'active' : ''}" data-filter="no_match" onclick="setMessagesFilter('no_match')">Нет совпадений</span>
+                        <span class="filter-tab ${currentMessagesFilter === 'unrecognized' ? 'active' : ''}" data-filter="unrecognized" onclick="setMessagesFilter('unrecognized')">Не распознанно</span>
+                    </div>
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💬</div>
+                        <p>Нет сообщений в категории "${messagesCategoryNames[currentMessagesFilter]}"</p>
+                    </div>
+                </div>
+
+                <!-- Пуши -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Пуши</h3>
+                    </div>
+                    <div class="filter-tabs">
+                        <span class="filter-tab ${currentPushesFilter === 'all' ? 'active' : ''}" data-filter="all" onclick="setPushesFilter('all')">Все</span>
+                        <span class="filter-tab ${currentPushesFilter === 'certain' ? 'active' : ''}" data-filter="certain" onclick="setPushesFilter('certain')">Определенно</span>
+                        <span class="filter-tab ${currentPushesFilter === 'no_match' ? 'active' : ''}" data-filter="no_match" onclick="setPushesFilter('no_match')">Нет совпадений</span>
+                        <span class="filter-tab ${currentPushesFilter === 'unrecognized' ? 'active' : ''}" data-filter="unrecognized" onclick="setPushesFilter('unrecognized')">Не распознанно</span>
+                    </div>
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔔</div>
+                        <p>Нет пушей в категории "${pushesCategoryNames[currentPushesFilter]}"</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDevices(main) {
+            main.innerHTML = `
+                <div class="top-bar">
+                    <div class="page-title">
+                        <h1>Устройства</h1>
+                        <p>Активные сессии</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table">
+                        <div class="table-row">
+                            <div>
+                                <div class="table-title">${currentUser.name}</div>
+                                <div class="table-sub">Текущая сессия · ${new Date().toLocaleString()}</div>
+                            </div>
+                            <span class="status-badge status-success">Активно</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPayments(main) {
+            main.innerHTML = `
+                <div class="top-bar">
+                    <div class="page-title">
+                        <h1>Выплаты</h1>
+                        <p>История выводов</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💸</div>
+                        <p>Нет выплат</p>
+                        <p style="font-size:0.85rem;">Вывод средств будет доступен после выполнения сделок</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAuth() {
+            document.getElementById('app').innerHTML = `
+                <div style="min-height:100vh; display:flex; align-items:center; justify-content:center;">
+                    <div style="background:white; border-radius:24px; padding:2.5rem; width:400px; border:1px solid #e2e8f0;">
+                        <h2 style="text-align:center; margin-bottom:2rem; font-weight:600;">Процессинг</h2>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Логин</label>
+                            <input class="form-input" id="loginEmail" value="drop1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Пароль</label>
+                            <input class="form-input" type="password" id="loginPassword" value="drop1">
+                        </div>
+                        <button class="btn btn-primary" onclick="login()" style="width:100%;">Войти</button>
+                        
+                        <p style="color:#64748b; font-size:0.8rem; margin-top:1rem; text-align:center;">drop1 / drop1</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== ЗАПУСК ====================
+        renderApp();
+    </script>
+</body>
+</html>
